@@ -1,0 +1,10 @@
+service nanomq-mdns /system/bin/nanomq-mdns-advertise
+    class main
+    user system
+    group inet
+    seclabel u:r:nanomq:s0
+    oneshot
+    disabled
+
+on property:init.svc.mdnsd=running
+    start nanomq-mdns

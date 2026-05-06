@@ -1,0 +1,93 @@
+// Soong wrapper for the NanoMQ MQTT broker.
+//
+// This Android.bp lives at the root of the GB-AAOS/nanomq fork (working
+// branch gbrpi-v0.24.13) and is hand-written — Soong does not invoke CMake.
+// Source list and compile defines mirror upstream nanomq/CMakeLists.txt at
+// SHA 0f561d5c, including its CMAKE_SYSTEM_NAME == "Android" branch.
+//
+// Default upstream options ship the slim build we want: BUILD_CLIENT=ON,
+// ENABLE_ACL=ON, ENABLE_SYSLOG=ON, everything else (QUIC, SQLite, JWT,
+// gateways, AWS bridge, MySQL/Postgres, rule engine, NanoMQ CLI) OFF.
+
+package {
+    default_applicable_licenses: ["external_nanomq_license"],
+}
+
+license {
+    name: "external_nanomq_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-MIT"],
+    license_text: ["LICENSE.txt"],
+}
+
+cc_binary {
+    name: "nanomq",
+    srcs: [
+        "nanomq/process.c",
+        "nanomq/bridge.c",
+        "nanomq/pub_handler.c",
+        "nanomq/sub_handler.c",
+        "nanomq/unsub_handler.c",
+        "nanomq/hashmap.c",
+        "nanomq/rest_api.c",
+        "nanomq/web_server.c",
+        "nanomq/webhook_inproc.c",
+        "nanomq/webhook_post.c",
+        "nanomq/aws_bridge.c",
+        "nanomq/nanomq_rule.c",
+        "nanomq/conf_api.c",
+        "nanomq/cmd_proc.c",
+        "nanomq/acl_handler.c",
+        "nanomq/mqtt_api.c",
+        "nanomq/nanomq.c",
+        "nanomq/apps/broker.c",
+    ],
+    local_include_dirs: [
+        "include",
+        "nng/include",
+    ],
+    cflags: [
+        "-DNANO_PLATFORM_POSIX",
+        "-DNANO_PLATFORM_LINUX",
+        "-DNANO_PLATFORM_ANDROID",
+        "-DNANO_USE_EVENTFD",
+        "-DENABLE_LOG",
+        "-DACL_SUPP",
+        "-DSUPP_CLIENT",
+        "-DSUPP_SYSLOG",
+        "-Wno-unused-parameter",
+        "-Wno-sign-compare",
+        "-Wno-missing-field-initializers",
+    ],
+    c_std: "gnu99",
+    static_libs: ["libnng"],
+    shared_libs: [
+        "liblog",
+        "libcutils",
+    ],
+    init_rc: ["nanomq.rc"],
+    required: [
+        "nanomq.conf",
+        "nanomq-mdns-advertise-gborges",
+    ],
+}
+
+prebuilt_etc {
+    name: "nanomq.conf",
+    src: "nanomq.conf.android",
+    filename: "nanomq.conf",
+    // → /system/etc/nanomq.conf
+}
+
+// Companion mDNS advertiser — registers _mqtt._tcp:1883 with mdnsd via
+// libmdnssd so the broker is discoverable on the LAN as "NanoMQ.local".
+cc_binary {
+    name: "nanomq-mdns-advertise-gborges",
+    stem: "nanomq-mdns-advertise",
+    srcs: ["android/mdns_advertise.c"],
+    shared_libs: [
+        "libmdnssd",
+        "liblog",
+    ],
+    init_rc: ["nanomq-mdns.rc"],
+}
