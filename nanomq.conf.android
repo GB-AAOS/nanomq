@@ -7,16 +7,8 @@ listeners.tcp {
     bind = "0.0.0.0:1883"
 }
 
-listeners.ws {
-    bind = "0.0.0.0:8083/mqtt"
-}
-
-http_server {
-    port = 8081
-    limit_conn = 2
-    username = admin
-    password = public
-    auth_type = basic
+system {
+    enable_ipc_internal = false
 }
 
 log {
@@ -25,8 +17,8 @@ log {
     dir = "/data/vendor/nanomq"
     file = "nanomq.log"
     rotation {
-        size = 10MB
-        count = 5
+        size = 2MB
+        count = 3
     }
 }
 
