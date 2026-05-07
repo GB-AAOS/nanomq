@@ -46,7 +46,6 @@ cc_binary {
     local_include_dirs: [
         "nanomq",
         "nanomq/include",
-        "nng/include",
     ],
     cflags: [
         "-DNANO_PLATFORM_POSIX",
