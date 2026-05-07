@@ -4179,6 +4179,7 @@ put_mqtt_bridge_switch(http_msg *msg, const char *name)
 		return error_response(
 		    msg, NNG_HTTP_STATUS_NO_CONTENT, REQ_PARAM_ERROR);
 	}
+	return res;
 }
 
 static void

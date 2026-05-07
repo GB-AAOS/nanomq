@@ -22,6 +22,7 @@ license {
 
 cc_binary {
     name: "nanomq",
+    vendor: true,
     srcs: [
         "nanomq/process.c",
         "nanomq/bridge.c",
@@ -43,7 +44,8 @@ cc_binary {
         "nanomq/apps/broker.c",
     ],
     local_include_dirs: [
-        "include",
+        "nanomq",
+        "nanomq/include",
         "nng/include",
     ],
     cflags: [
@@ -58,6 +60,12 @@ cc_binary {
         "-Wno-unused-parameter",
         "-Wno-sign-compare",
         "-Wno-missing-field-initializers",
+        // Demote upstream's clang-flagged warnings to non-fatal
+        "-Wno-error=unknown-pragmas",
+        "-Wno-error=incompatible-pointer-types-discards-qualifiers",
+        "-Wno-error=sometimes-uninitialized",
+        "-Wno-error=pointer-sign",
+        "-Wno-error=return-type",
     ],
     c_std: "gnu99",
     static_libs: ["libnng"],
@@ -76,7 +84,8 @@ prebuilt_etc {
     name: "nanomq.conf",
     src: "nanomq.conf.android",
     filename: "nanomq.conf",
-    // → /system/etc/nanomq.conf
+    vendor: true,
+    // → /vendor/etc/nanomq.conf
 }
 
 // Companion mDNS advertiser — registers _mqtt._tcp:1883 with mdnsd via

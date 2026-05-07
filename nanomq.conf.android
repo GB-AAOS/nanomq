@@ -1,7 +1,7 @@
-# NanoMQ broker config for gbrpi4/gbrpi5 — installed at /system/etc/nanomq.conf.
+# NanoMQ broker config for gbrpi4/gbrpi5 — installed at /vendor/etc/nanomq.conf.
 # Keys verified against upstream etc/nanomq.conf at v0.24.13 (SHA 0f561d5c).
 # Bind to 0.0.0.0 so the broker is reachable from the LAN. Logs go under
-# /data/misc/nanomq (Android has no general-purpose /tmp).
+# /data/vendor/nanomq (Android has no general-purpose /tmp).
 
 listeners.tcp {
     bind = "0.0.0.0:1883"
@@ -22,7 +22,7 @@ http_server {
 log {
     to = [file]
     level = warn
-    dir = "/data/misc/nanomq"
+    dir = "/data/vendor/nanomq"
     file = "nanomq.log"
     rotation {
         size = 10MB

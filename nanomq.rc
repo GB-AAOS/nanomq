@@ -1,10 +1,10 @@
 on post-fs-data
-    mkdir /data/misc/nanomq 0770 system system
+    mkdir /data/vendor/nanomq 0770 system system
 
-service nanomq /system/bin/nanomq start --conf /system/etc/nanomq.conf
+service nanomq /vendor/bin/nanomq start --conf /vendor/etc/nanomq.conf
     class main
     user system
     group system inet net_admin
     capabilities NET_BIND_SERVICE
     seclabel u:r:nanomq:s0
-    writepid /data/misc/nanomq/nanomq.pid
+    writepid /data/vendor/nanomq/nanomq.pid

@@ -2,7 +2,7 @@ service nanomq-mdns /system/bin/nanomq-mdns-advertise
     class main
     user system
     group inet
-    seclabel u:r:nanomq:s0
+    seclabel u:r:nanomq_mdns:s0
     oneshot
     disabled
 
